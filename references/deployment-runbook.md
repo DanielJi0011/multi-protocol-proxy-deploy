@@ -1,4 +1,4 @@
-# Four-Protocol Deployment And Migration Runbook
+# Six-Protocol Deployment And Migration Runbook
 
 Read this reference for builds, repairs that require persistent changes, protocol upgrades, port migrations, new devices, or Clash/Mihomo subscription distribution. The default target is a six-node bundle: VLESS Reality, VLESS XHTTP, TUIC, Hysteria2, AnyTLS, and Shadowsocks 2022.
 
@@ -37,7 +37,7 @@ Validate from an allowed source, not only from the VPS itself:
 
 An IP-check success does not prove ChatGPT or another specific upstream is reachable. Preserve target-specific evidence.
 
-## 3. Default Four-Protocol Server
+## 3. Default Six-Protocol Server
 
 Deploy the following unless the user explicitly requests a different set:
 
@@ -98,7 +98,7 @@ This mapping is a fallback for constrained security groups, not a universal defa
 
 Extended example, from a six-protocol deployment validated end to end on 2026-11-28: Reality on TCP 443, XHTTP on TCP 8443, TUIC on UDP 443, Hysteria2 on UDP 8443, AnyTLS on TCP 9443, Shadowsocks 2022 on TCP+UDP on one random high port, and subscription HTTPS on TCP 2096. This records one working deployment; it is not a universal mapping either.
 
-Keep WireGuard disabled unless the user explicitly requests it. If requested, use one peer/private key/preshared key/tunnel IP per device and follow safe migration rules; do not replace the four default nodes silently.
+Keep WireGuard disabled unless the user explicitly requests it. If requested, use one peer/private key/preshared key/tunnel IP per device and follow safe migration rules; do not replace the six default nodes silently.
 
 ## 4. Clash/Mihomo Per-Device Configuration
 
@@ -179,7 +179,7 @@ Subscription checks:
 Client checks:
 
 - The intended subscription is current, not merely present.
-- The foreign group selects one of the four nodes, not an unintended bypass.
+- The foreign group selects one of the six nodes, not an unintended bypass.
 - System proxy or TUN is enabled according to the requested coverage.
 - Foreign IP equals the VPS public IP.
 - A domestic IP-check destination shows the local ISP when China-direct routing is requested.
