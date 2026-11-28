@@ -1,6 +1,6 @@
 # Diagnostics And Failure Matrix
 
-Read this reference when a proxy shows Timeout, a subscription cannot be imported, one of the four default protocols fails, a phone and computer behave differently, or UI state disagrees with traffic.
+Read this reference when a proxy shows Timeout, a subscription cannot be imported, one of the six default protocols fails, a phone and computer behave differently, or UI state disagrees with traffic.
 
 ## Evidence Order
 
@@ -9,7 +9,7 @@ Diagnose from outside in:
 1. Subscription HTTPS availability and content freshness.
 2. Effective client profile, selected proxy, system proxy/TUN state, and runtime port.
 3. Raw IP traffic through the local proxy to separate tunnel failure from DNS failure.
-4. Protocol-specific packet arrival and service logs: Reality/XHTTP on TCP and TUIC/Hysteria2 on UDP.
+4. Protocol-specific packet arrival and service logs: Reality/XHTTP/AnyTLS and Shadowsocks 2022 on TCP, TUIC/Hysteria2 and Shadowsocks 2022 on UDP.
 5. Server listeners, TLS/SNI routing, firewall, route, MTU/QUIC behavior, and direct egress.
 6. Target-specific reachability and IP reputation.
 
@@ -45,6 +45,12 @@ Do not conclude that both network paths are dead. Clash may test both against th
 
 Check the selected profile, UUID, Reality public key, short ID, server name, fingerprint, time synchronization, and whether TCP 443 routing sends that SNI to the Reality inbound. A reachable TCP port does not prove a valid Reality handshake.
 
+### Mihomo Reality handshake rejected by an Xray server
+
+Symptoms: a Mihomo client reports Reality authentication failure against an Xray server, while Xray's own client connects successfully with the same credentials.
+
+Checks: derive the public key from the server private key and compare it with the client configuration, then verify UUID, short ID, server name, fingerprint, and client version. If every value verifies and the failure persists, it is an implementation-interop failure, not a credential error. Resolution: serve the Reality node from sing-box with identical client-visible parameters (same keypair, UUID, short ID, and destination), or use an Xray-family client. Observed 2026-11-28: two Xray server versions rejected Mihomo's handshake with mathematically verified credentials; sing-box accepted the same client immediately.
+
 ### XHTTP fails while subscription HTTPS works
 
 Check XHTTP path and mode, host/SNI, TLS certificate, reverse-proxy route, HTTP version behavior, and client support. A 200 response for the YAML proves only subscription delivery; it does not prove the XHTTP transport path.
@@ -69,7 +75,7 @@ For a SOCKS5 path, successful authentication and an IP-check result do not prove
 
 ## Multi-Device Credential Isolation
 
-Phone and computer should have separate VLESS UUIDs, TUIC credentials, Hysteria2 passwords, and subscription URLs. Shared credentials make revocation and diagnosis ambiguous even when the protocol technically permits concurrent use. Test one device credential at a time when attributing server logs.
+Phone and computer should have separate VLESS UUIDs, TUIC credentials, Hysteria2 and AnyTLS passwords, Shadowsocks 2022 PSKs, and subscription URLs. Shared credentials make revocation and diagnosis ambiguous even when the protocol technically permits concurrent use. Test one device credential at a time when attributing server logs.
 
 ## Packet Capture Discipline
 
@@ -87,6 +93,6 @@ After a fix, require all relevant evidence again:
 - Foreign exit IP equals the VPS.
 - Domestic direct IP remains local when requested.
 - Real target TLS or HTTP result.
-- All four default nodes, existing HTTPS subscription service, SSH, and unrelated services still work.
+- All six default nodes, existing HTTPS subscription service, SSH, and unrelated services still work.
 
 Only then close old firewall ports or clean rollback material.
