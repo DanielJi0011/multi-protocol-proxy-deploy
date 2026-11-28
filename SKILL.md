@@ -1,29 +1,31 @@
 ---
 name: socks-wireguard-deploy
-description: Deploy, migrate, distribute, or troubleshoot self-hosted proxy gateways. By default, build per-device Clash/Mihomo subscriptions containing VLESS Reality, VLESS XHTTP, TUIC, and Hysteria2 nodes, adapted to the VPS security-group ports; use SOCKS5 or WireGuard only when explicitly requested.
+description: Deploy, migrate, distribute, or troubleshoot self-hosted proxy gateways. By default, build per-device Clash/Mihomo subscriptions containing VLESS Reality, VLESS XHTTP, TUIC, Hysteria2, AnyTLS, and Shadowsocks 2022 nodes, adapted to the VPS security-group ports; use SOCKS5 or WireGuard only when explicitly requested.
 ---
 
-# Four-Protocol Proxy Deployment
+# Six-Protocol Proxy Deployment
 
-Use this skill to turn a VPS into a resilient four-protocol proxy gateway and provide separate Clash/Mihomo subscriptions for the user's phone and computer.
+Use this skill to turn a VPS into a resilient six-protocol proxy gateway and provide separate Clash/Mihomo subscriptions for the user's phone and computer.
 
 ## Default Deliverable
 
-Unless the user explicitly requests a different topology, deploy all four node types in each requested device subscription:
+Unless the user explicitly requests a different topology, deploy all six node types in each requested device subscription:
 
 1. **VLESS Reality** over TCP for a broadly compatible primary path.
 2. **VLESS XHTTP** over TLS/TCP as the newer HTTP-based alternative to legacy TLS-WebSocket.
 3. **TUIC** over QUIC/UDP for games, video, and mobile networks.
 4. **Hysteria2** over UDP as an additional high-throughput, lossy-network path.
+5. **AnyTLS** over TCP/TLS — a modern channel designed to defeat TLS-in-TLS fingerprinting.
+6. **Shadowsocks 2022** — a lightweight, broadly compatible fallback using modern 2022-blake3 AEAD encryption.
 
-Generate a separate subscription for every concurrently used device. Phone and computer must have different randomized HTTPS paths and independent protocol credentials. Give nodes clear device-neutral names so each subscription shows four selectable nodes.
+Generate a separate subscription for every concurrently used device. Phone and computer must have different randomized HTTPS paths and independent protocol credentials. Give nodes clear device-neutral names so each subscription shows six selectable nodes.
 
 Do not add WireGuard, legacy TLS-WebSocket, or a selectable `DIRECT` node unless the user asks for it. China-direct routing rules may still send domestic traffic directly when requested.
 
 ## Port And Service Strategy
 
 - Discover the provider security-group rules, host firewall, and current TCP/UDP listeners before choosing ports. TCP and UDP are separate namespaces and may reuse a number.
-- Adapt to already-open ports when changing the provider console is unavailable. A proven compact example is Reality and XHTTP on TCP 443 through a tested routing/fallback arrangement, TUIC on UDP 3389, and Hysteria2 on UDP 22. Treat this as an example, not a universal hard-coded mapping.
+- Adapt to already-open ports when changing the provider console is unavailable. A proven compact example is Reality and XHTTP on TCP 443 through a tested routing/fallback arrangement, TUIC on UDP 3389, and Hysteria2 on UDP 22. In the extended six-protocol layout, AnyTLS takes its own TCP port (9443 in the validated example) and Shadowsocks 2022 takes one random high port shared by TCP and UDP; avoid the classic Shadowsocks port 8388. Treat these as examples, not universal hard-coded mappings.
 - Never bind two independent processes to the same protocol/address/port. Sharing TCP 443 requires a deliberate SNI/fallback/reverse-proxy design that passes configuration and live tests.
 - Preserve SSH reachability. Using UDP 22 does not conflict with SSH on TCP 22, but verify the distinction explicitly.
 - Keep existing unrelated services working and do not reopen a protocol known to be unusable for this VPS unless the user requests a retest.
@@ -41,7 +43,7 @@ Do not add WireGuard, legacy TLS-WebSocket, or a selectable `DIRECT` node unless
 1. Phone and computer receive separate credentials and separate randomized subscription URLs. Do not copy one device's secret-bearing subscription to another unless the user explicitly accepts shared credentials.
 2. Update both runtime state and persistent configuration, then verify services survive a restart or an equivalent configuration reload check.
 3. Validate the effective client configuration after Clash/Mihomo merges and overrides. Downloaded YAML alone does not prove proxy selection, TUN/system-proxy state, DNS, or IPv6 behavior.
-4. A green UI badge or open port is not an end-to-end test. Test each of the four protocols through the VPS and verify the observed exit IP.
+4. A green UI badge or open port is not an end-to-end test. Test each of the six protocols through the VPS and verify the observed exit IP.
 5. Make firewall, routing, and service changes idempotent. Detect existing rules and listeners before adding or replacing them.
 6. Serve subscriptions only on exact randomized HTTPS paths. Return 404 elsewhere, disable access logs for secret paths, and send `Cache-Control: no-store, private`.
 7. Remove temporary secret copies after validation. Keep only intended client subscriptions and root-only rollback material.
@@ -54,6 +56,6 @@ Do not add WireGuard, legacy TLS-WebSocket, or a selectable `DIRECT` node unless
 
 ## Completion Standard
 
-A deployment is complete only when the requested device subscriptions contain all four nodes with independent credentials, server and client configuration syntax passes, exact HTTPS subscription delivery passes, each protocol completes a real proxied request with the VPS public exit IP, requested China-direct behavior works, and pre-existing services still pass their checks.
+A deployment is complete only when the requested device subscriptions contain all six nodes with independent credentials, server and client configuration syntax passes, exact HTTPS subscription delivery passes, each protocol completes a real proxied request with the VPS public exit IP, requested China-direct behavior works, and pre-existing services still pass their checks.
 
 The handoff must label the phone and computer links, list the four node types, state exactly what was tested, disclose anything still requiring the user's physical device, and warn that each subscription link is a private credential.
