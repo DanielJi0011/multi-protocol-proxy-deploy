@@ -2,7 +2,7 @@
 
 Codex Skill for deploying, migrating, distributing, and troubleshooting self-hosted proxy gateways.
 
-The default workflow covers VLESS Reality, VLESS XHTTP, TUIC, and Hysteria2, with separate Clash/Mihomo subscriptions per device. It includes discovery, root-only rollback backups, firewall and port checks, HTTPS subscription delivery, split-routing guidance, and end-to-end validation.
+The default workflow covers VLESS Reality, VLESS XHTTP, TUIC, Hysteria2, AnyTLS, and Shadowsocks 2022, with separate Clash/Mihomo subscriptions per device. It includes discovery, root-only rollback backups, firewall and port checks, HTTPS subscription delivery, split-routing guidance, and end-to-end validation.
 
 ## Files
 
