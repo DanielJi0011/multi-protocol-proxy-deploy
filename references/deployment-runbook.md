@@ -1,6 +1,6 @@
 # Four-Protocol Deployment And Migration Runbook
 
-Read this reference for builds, repairs that require persistent changes, protocol upgrades, port migrations, new devices, or Clash/Mihomo subscription distribution. The default target is a four-node bundle: VLESS Reality, VLESS XHTTP, TUIC, and Hysteria2.
+Read this reference for builds, repairs that require persistent changes, protocol upgrades, port migrations, new devices, or Clash/Mihomo subscription distribution. The default target is a six-node bundle: VLESS Reality, VLESS XHTTP, TUIC, Hysteria2, AnyTLS, and Shadowsocks 2022.
 
 ## 1. Discover Before Editing
 
@@ -48,6 +48,7 @@ Deploy the following unless the user explicitly requests a different set:
 - Give every device a distinct VLESS UUID.
 - Choose a credible TLS destination and server name that the VPS can reach reliably. Validate the effective Reality handshake, not merely the TCP listener.
 - Prefer TCP 443 when available. If TCP 443 is shared with XHTTP or subscription HTTPS, use an explicit SNI/fallback or layer-4 routing design and verify each route independently.
+- Both Xray and sing-box implement Reality servers. Validate the handshake against the actual client family that will use the node: a Mihomo client has been observed (2026-11-28) to have its Reality handshake rejected by Xray servers with verified-identical credentials while Xray's own client connected, and serving the same node from sing-box with identical client-visible parameters resolved it immediately.
 
 ### VLESS XHTTP
 
@@ -70,6 +71,20 @@ Deploy the following unless the user explicitly requests a different set:
 - Bind a different UDP address/port from TUIC unless one process intentionally demultiplexes them and the implementation supports it.
 - Avoid advertising unrealistic bandwidth values. Start conservatively and tune from measured VPS and network capacity.
 
+### AnyTLS
+
+- Use sing-box or another current implementation and a valid TLS certificate/hostname, as with TUIC and Hysteria2.
+- Give every device an independent high-entropy password.
+- Bind its own TCP port, separate from the Reality and XHTTP listeners.
+- AnyTLS is designed to defeat TLS-in-TLS fingerprinting. Validate with the intended current client generation, because older clients may not support it.
+
+### Shadowsocks 2022
+
+- Use sing-box or another current implementation with method `2022-blake3-aes-128-gcm`.
+- The PSK is a base64-encoded 16-byte key produced by a proper random generator. Give every device an independent PSK.
+- Serve TCP and UDP on the same random high port; avoid the classic port 8388.
+- Shadowsocks 2022 has no TLS camouflage: it is the lightweight, broadly compatible fallback node, not a stealth path.
+
 ### Compact Port Mapping
 
 When the provider security group cannot be edited but already permits TCP 443, UDP 3389, and UDP 22, a known workable mapping is:
@@ -81,13 +96,15 @@ When the provider security group cannot be edited but already permits TCP 443, U
 
 This mapping is a fallback for constrained security groups, not a universal default. UDP 22 does not collide with SSH on TCP 22. Inspect listeners and the actual provider rules before applying it.
 
+Extended example, from a six-protocol deployment validated end to end on 2026-11-28: Reality on TCP 443, XHTTP on TCP 8443, TUIC on UDP 443, Hysteria2 on UDP 8443, AnyTLS on TCP 9443, Shadowsocks 2022 on TCP+UDP on one random high port, and subscription HTTPS on TCP 2096. This records one working deployment; it is not a universal mapping either.
+
 Keep WireGuard disabled unless the user explicitly requests it. If requested, use one peer/private key/preshared key/tunnel IP per device and follow safe migration rules; do not replace the four default nodes silently.
 
 ## 4. Clash/Mihomo Per-Device Configuration
 
-Generate a separate YAML per device containing exactly one device-specific entry for each default protocol: Reality, XHTTP, TUIC, and Hysteria2. Each device subscription must use its own protocol credentials and randomized HTTPS URL.
+Generate a separate YAML per device containing exactly one device-specific entry for each default protocol: Reality, XHTTP, TUIC, Hysteria2, AnyTLS, and Shadowsocks 2022. Each device subscription must use its own protocol credentials and randomized HTTPS URL.
 
-Create one selection group containing all four nodes. Do not add a selectable `DIRECT` entry unless requested. Default the group to a conservative broadly compatible node such as Reality, while allowing the user to select XHTTP, TUIC, or Hysteria2.
+Create one selection group containing all six nodes. Do not add a selectable `DIRECT` entry unless requested. Default the group to a conservative broadly compatible node such as Reality, while allowing the user to select XHTTP, TUIC, or Hysteria2.
 
 For China-direct split routing, keep the ordering explicit:
 
@@ -99,7 +116,7 @@ For China-direct split routing, keep the ordering explicit:
 
 DNS must not deadlock startup:
 
-- Reality endpoints should preferably be IP-based when appropriate; TLS-based XHTTP, TUIC, and Hysteria2 still need the configured hostname/SNI and a directly reachable bootstrap resolver.
+- Reality endpoints should preferably be IP-based when appropriate; TLS-based XHTTP, TUIC, Hysteria2, and AnyTLS still need the configured hostname/SNI and a directly reachable bootstrap resolver.
 - Provide a directly reachable bootstrap/default resolver.
 - Route foreign DoH through the foreign proxy only after the proxy can be established without that DoH lookup.
 - Disable IPv6 unless the server, tunnel, DNS, routing rules, and client network have all been tested for IPv6. Check the effective runtime config because Clash frontends may override the subscription.
@@ -146,7 +163,7 @@ Server checks:
 
 - Xray, sing-box, Nginx, and other scoped services are active.
 - `ss` shows the intended protocol and port; distinguish TCP from UDP and confirm no unintended bind conflicts.
-- Service logs show successful Reality/XHTTP/TUIC/Hysteria2 sessions during deliberate tests without exposing credentials.
+- Service logs show successful Reality/XHTTP/TUIC/Hysteria2/AnyTLS/Shadowsocks 2022 sessions during deliberate tests without exposing credentials.
 - Required firewall rules are present and unrelated rules remain intact.
 - Direct VPS egress reaches an IP-check service and the user's real upstream.
 
@@ -155,8 +172,8 @@ Subscription checks:
 - HTTPS returns 200 with successful certificate verification and YAML content type.
 - Downloaded content hash matches the published file.
 - A random wrong path returns 404.
-- Phone and computer configs have distinct VLESS, TUIC, and Hysteria2 credential fingerprints and distinct subscription paths.
-- Each config contains Reality, XHTTP, TUIC, and Hysteria2 exactly once in the intended selection group.
+- Phone and computer configs have distinct VLESS, TUIC, Hysteria2, and AnyTLS credential fingerprints, distinct Shadowsocks 2022 PSKs, and distinct subscription paths.
+- Each config contains Reality, XHTTP, TUIC, Hysteria2, AnyTLS, and Shadowsocks 2022 exactly once in the intended selection group.
 - Mihomo syntax validation passes.
 
 Client checks:
