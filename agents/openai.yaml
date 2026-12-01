@@ -1,4 +1,4 @@
 interface:
   display_name: "VPS 六节点代理部署"
   short_description: "部署 Reality、XHTTP、TUIC、Hysteria2、AnyTLS、Shadowsocks 2022 并生成设备独立订阅"
-  default_prompt: "使用 $socks-wireguard-deploy 为我的 VPS 部署 VLESS Reality、VLESS XHTTP、TUIC、Hysteria2、AnyTLS 和 Shadowsocks 2022 六种节点，并给电脑和手机分别生成独立的 Clash/Mihomo 订阅。"
+  default_prompt: "使用 $multi-protocol-proxy-deploy 为我的 VPS 部署 VLESS Reality、VLESS XHTTP、TUIC、Hysteria2、AnyTLS 和 Shadowsocks 2022 六种节点，并给电脑和手机分别生成独立的 Clash/Mihomo 订阅。"
