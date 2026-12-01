@@ -1,4 +1,4 @@
-# socks-wireguard-deploy
+# multi-protocol-proxy-deploy
 
 Codex Skill for deploying, migrating, distributing, and troubleshooting self-hosted proxy gateways.
 
