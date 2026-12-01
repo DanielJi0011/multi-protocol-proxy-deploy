@@ -1,5 +1,5 @@
 ---
-name: socks-wireguard-deploy
+name: multi-protocol-proxy-deploy
 description: Deploy, migrate, distribute, or troubleshoot self-hosted proxy gateways. By default, build per-device Clash/Mihomo subscriptions containing VLESS Reality, VLESS XHTTP, TUIC, Hysteria2, AnyTLS, and Shadowsocks 2022 nodes, adapted to the VPS security-group ports; use SOCKS5 or WireGuard only when explicitly requested.
 ---
 
